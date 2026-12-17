@@ -20,6 +20,7 @@ include = ["jepa_dojo*"]
 
 [tool.setuptools.package-data]
 "jepa_dojo.pusht_pro" = ["data/*.npz"]
+"jepa_dojo.door_mazes" = ["data/*.npz", "baselines/weights/*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["jepa_dojo"]

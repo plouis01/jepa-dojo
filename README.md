@@ -11,6 +11,7 @@ Each benchmark here is built so a model can't pass it by remembering its trainin
 | Benchmark | What it tests | |
 |---|---|---|
 | [**Push-T Pro**](jepa_dojo/pusht_pro/README.md) | Reaching goals anywhere on the table from images, with no expert demos in the training data | ready |
+| [**Door Mazes**](jepa_dojo/door_mazes/README.md) | Finding the way through mazes never seen in training, from images, where each door opens only from a button elsewhere | ready |
 
 ## Push-T Pro
 
@@ -30,6 +31,25 @@ The physics runs as a single NVIDIA Warp kernel. On an A40 it steps 225,280 envi
 | True-physics planner (knows the poses and the simulator) | nothing | 0.950 |
 
 The rules, the policy interface and how to use the play data are in [`jepa_dojo/pusht_pro/README.md`](jepa_dojo/pusht_pro/README.md).
+
+## Door Mazes
+
+<p align="center"><a href="jepa_dojo/door_mazes/README.md"><img src="assets/door_mazes_tasks.png" alt="One task of each level, from top to bottom: no door, one door, two doors. Left, the first image of the task. Middle, the goal image: the agent at the goal and no doors left. Right, the way the solver takes, by way of the buttons." width="60%"></a></p>
+
+Every task is a new 8 × 8 maze, and none of them is in the training data. Some ways are closed by doors, and each door opens only when the agent steps on its button, somewhere else in the maze. There are three levels, with no door, one door and two doors. On all three, a driver that knows the maze takes exactly 60 steps to the goal, and the time limit is 90. The policy sees 64 × 64 images only, and the goal is an image of the maze on arrival. The training data is aimless play in 40 other mazes, where the agent walks into a button about once in a thousand steps.
+
+The physics is plain NumPy in float64 and needs no GPU. Grading a trivial policy on all 1,200 dev tasks takes about 20 seconds on a laptop's CPU, and the play data should come out the same bit for bit on any machine.
+
+| Method | Learned from | Dev, no door | Dev, one door | Dev, two doors |
+|---|---|---|---|---|
+| Do nothing, random moves | nothing | 0.000 | 0.000 | 0.000 |
+| Best hand-written rule, told which button comes next | nothing | 0.075 | 0.085 | 0.095 |
+| Copying pieces of play, moved, turned and mirrored, told which button comes next | play | 0.010 | 0.028 | 0.080 |
+| Map world model, with a search | play | 0.900 | 0.060 | 0.005 |
+| The same, plus a predictor that looks across the whole map, with a search | play | 0.983 | 0.660 | 0.350 |
+| Solver (knows the maze) | nothing | 1.000 | 1.000 | 1.000 |
+
+The rules, the policy interface, the world models and how to use the play data are in [`jepa_dojo/door_mazes/README.md`](jepa_dojo/door_mazes/README.md).
 
 ## Quick start
 
